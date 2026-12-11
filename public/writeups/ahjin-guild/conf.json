@@ -1,0 +1,9 @@
+{
+  "slug": "ahjin-guild",
+  "ctf": "BSides Algiers",
+  "challenge": "Ahjin Guild",
+  "description": "A corporate Kubernetes cluster: an unauthenticated WordPress plugin CVE, leaked S3 backup keys, a mail archive, Gitea source review, NoSQL injection, and a privileged pod escape.",
+  "tags": ["web", "kubernetes", "cloud"],
+  "year": "2026",
+  "difficulty": "medium"
+}

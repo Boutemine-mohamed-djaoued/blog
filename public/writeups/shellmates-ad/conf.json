@@ -1,0 +1,9 @@
+{
+  "slug": "shellmates-ad",
+  "ctf": "BSides Algiers",
+  "challenge": "Shellmates AD / ADCS (ESC13)",
+  "description": "A Windows Server 2022 domain controller: anonymous SMB pcap leak, Kerberoasting, a group ACL pivot, gMSA password read, ADCS ESC13 certificate abuse, DCSync, and Domain Admin.",
+  "tags": ["active-directory", "windows", "adcs"],
+  "year": "2026",
+  "difficulty": "medium"
+}

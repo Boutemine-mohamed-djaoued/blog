@@ -1,7 +1,13 @@
 import { defineComponent, hElement } from "../../public/sleepyo.js";
 import { fetchChallengeData } from "../../utils/parsers.js";
 import Challenge from "./Challenge.js";
-const CHALLENGES = ["aura-farm", "mario-kart"];
+const CHALLENGES = [
+  "aura-farm",
+  "mario-kart",
+  "ahjin-guild",
+  "greed-island",
+  "shellmates-ad",
+];
 
 const Writeups = defineComponent({
   state() {

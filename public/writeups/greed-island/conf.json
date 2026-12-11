@@ -1,0 +1,9 @@
+{
+  "slug": "greed-island",
+  "ctf": "BSides Algiers",
+  "challenge": "Greed Island",
+  "description": "A Hunter x Hunter themed Linux machine: IDOR to steal a Hunter License, in-band XXE to read an SSH key, and a regex bypass leading to tar checkpoint option injection.",
+  "tags": ["web", "linux"],
+  "year": "2026",
+  "difficulty": "easy"
+}
