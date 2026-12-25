@@ -6,7 +6,7 @@ const CHALLENGES = [
   "mario-kart",
   "ahjin-guild",
   "greed-island",
-  "shellmates-ad",
+  "connected-fools",
 ];
 
 const Writeups = defineComponent({

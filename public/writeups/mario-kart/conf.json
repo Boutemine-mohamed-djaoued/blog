@@ -2,7 +2,7 @@
   "slug": "mario-kart",
   "ctf": "IngeHack",
   "challenge": "Mario Kart",
-  "description": "Abuse a race condition in account registration to stack multiple garage bonuses into one shared wallet.",
+  "description": "It isn't cheating if you're faster than the database. Win the race condition at sign-up, stack every welcome bonus into a single wallet, and coast across the finish line rich.",
   "tags": ["web"],
   "year": "2026",
   "difficulty": "medium"

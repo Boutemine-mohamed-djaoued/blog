@@ -2,7 +2,7 @@
   "slug": "aura-farm",
   "ctf": "IngeHack",
   "challenge": "Aura Farm",
-  "description": "A client-side web challenge abusing a missing postMessage origin check, a javascript: redirect sink, and a PHP header bypass.",
+  "description": "Pure client-side sleight of hand — turn a sloppy postMessage listener into a redirect you control, then stroll past a PHP check that was sure it was safe. All aura, no server shell.",
   "tags": ["web"],
   "year": "2026",
   "difficulty": "hard"

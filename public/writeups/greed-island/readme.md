@@ -1,16 +1,15 @@
+
 # Greed Island
 
 ## Overview
 
-**Greed Island** is an easy Linux  themed around *Hunter x Hunter*. Players land on a  market site where registered users receive a Hunter profile but with no license but only those having a license can access the specials catalog.
+**Greed Island** is an easy Linux  machine themed around *Hunter x Hunter*. Players land on a  market site where registered users receive a Hunter profile but with no license but only those having a license can access the specials catalog.
 
-The intended path is short but touches three distinct areas:
+The intended path is short :
 
 1. **IDOR** on the public profile page to steal the Chairman's Hunter License.
-2. **XML External Entity (XXE)** injection in the license holder's item details endpoint to read `netero`'s SSH private key.
+2. **XML External Entity (XXE)** injection in the details endpoint to read `netero`'s SSH private key.
 3. **Privilege escalation** via a root-owned backup script that checks its argument with an unanchored regex and then expands it unquoted into `tar`.
-
-![Greed Island landing page](./public/writeups/greed-island/images/01-home.png)
 
 ## 1. Recon
 
@@ -26,27 +25,35 @@ The landing page offers **Log in** and **Register**:
 
 ![Greed Island home](./public/writeups/greed-island/images/01-home.png)
 
-Register a normal account. You are redirected to your profile page, and the Hunter License is stamped **NOT ISSUED**:
+After registering a normal account, you are redirected to your profile page, and the Hunter License is stamped **NOT ISSUED**:
 
 ![Own profile with no license](./public/writeups/greed-island/images/02-profile-not-issued.png)
 
-The navigation also shows **Specials** — the locked catalog. Opening any **Details** button asks for a Hunter License number:
+The navigation also shows **Specials**.
+
+It's a locked catalog, opening any **Details** button asks for a Hunter License number:
 
 ![Hunter License required modal](./public/writeups/greed-island/images/04-license-modal.png)
 
+So the goal is to get a valid license number. Since we don't have one, we might be able to steal one from another account.
+
 ## 2. IDOR: Stealing Netero's License
 
-The profile URL is `/profile.php?id=134280`. The page displays any profile by numeric ID without checking that it belongs to the logged-in user. Real accounts start at `134273`, so enumerating downward reaches Hunter `#0`, the Chairman:
+Our profile URL is `/profile.php?id=134280`. But the  page displays any profile by numeric ID without checking that it belongs to the logged-in user, so enumerating downward reaches Hunter `0`, the Chairman:
 
 ![Netero's profile](./public/writeups/greed-island/images/03-profile-netero.png)
 
+Fortunately, he does have a license number.
+
 ## 3. Unlocking Specials
 
-Enter Netero's license UUID in the modal. The application POSTs it to `/portal/login.php` and stores it in the session. The four Specials now show their prices — **Scarlet Eyes**, **Joystation**, **Ging's Memory Card**, and **Greed Island Card**:
+Enter Netero's license number in the modal. The application POSTs it to `/portal/login.php` and stores it in the session. The four Specials now show their prices — **Scarlet Eyes**, **Joystation**, **Ging's Memory Card**, and **Greed Island Card**:
 
 ![Specials unlocked](./public/writeups/greed-island/images/05-specials-unlocked.png)
 
 Opening a product's **Details** sends an XML request to `/portal/item.php`:
+
+![Item details modal](./public/writeups/greed-island/images/06-item-details.png)
 
 ```http
 POST /portal/item.php HTTP/1.1
@@ -61,13 +68,17 @@ An unknown ID is reflected back in the response:
 Item not found: <id>
 ```
 
-![Item details modal](./public/writeups/greed-island/images/06-item-details.png)
+![Unknown ID reflected in the Burp Repeater response](./public/writeups/greed-island/images/burp-00-item-not-found.png)
 
 ## 4. XXE: Reading `netero`'s SSH Key
 
 Because the server parses the XML with entity resolution enabled (`LIBXML_NOENT`), we can define an external entity pointing to a local file and place it in the reflected `<id>` field.
 
-Proxy your browser through Burp Suite and intercept the request sent when clicking **Details**, then send it to **Repeater**. First read `/etc/passwd` to discover the local user by replacing the XML body with:
+Proxy your browser through Burp Suite and intercept the request sent when clicking **Details**, then send it to **Repeater**.
+
+![Details request intercepted in Burp Proxy](./public/writeups/greed-island/images/burp-01-intercept.png)
+
+In Repeater, first we read `/etc/passwd` to discover the local user by replacing the XML body with:
 
 ```xml
 <?xml version="1.0"?>
@@ -84,7 +95,9 @@ netero:x:...:...::/home/netero:/bin/bash
 ...
 ```
 
-It reveals the user `netero` with a login shell. His private key is world-readable by the web user, so in Repeater point the entity to his key:
+![XXE reading /etc/passwd in Burp Repeater](./public/writeups/greed-island/images/burp-02-xxe-passwd.png)
+
+It reveals the user `netero` with a login shell. His private key is readable since the app is running using that exact user, so in Repeater point the entity to his key:
 
 ```xml
 <?xml version="1.0"?>
@@ -92,7 +105,9 @@ It reveals the user `netero` with a login shell. His private key is world-readab
 <card><id>&x;</id></card>
 ```
 
-The response returns the full OpenSSH private key. Copy it from `-----BEGIN OPENSSH PRIVATE KEY-----` to `-----END OPENSSH PRIVATE KEY-----` into `id_rsa` and restrict its permissions:
+![XXE reading netero's SSH private key in Burp Repeater](./public/writeups/greed-island/images/burp-03-xxe-key.png)
+
+The response returns the full OpenSSH private key. Copy it into `id_rsa` and restrict its permissions:
 
 ```bash
 chmod 600 id_rsa
@@ -130,6 +145,8 @@ tar -czf "$DEST" $1
 echo "[+] Archive saved to $DEST"
 ```
 
+its a simple script that lets us backup a folder from the home directory into a root owned destination folder
+
 ![SSH session and hunter-backup.sh source](./public/writeups/greed-island/images/09-ssh-sudo.png)
 
 There are two bugs in this script:
@@ -158,13 +175,4 @@ cat /root/flag.txt
 shellmates{1_w1sh_th1s_m4st3r_p13c3_h4d_4_pr0p3r_3nd1ng}
 ```
 
-## Takeaways and Fixes
-
-| Stage   | Bug                                                                                                                                                     | Fix                                                                                                    |
-| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| Profile | IDOR: any `id` is readable without an ownership check                                                                                                 | Compare the requested profile ID with the session user; do not expose license UUIDs on public profiles |
-| Portal  | XXE via `LIBXML_NOENT` and reflected entity                                                                                                           | Disable external entity loading; reject `<!DOCTYPE>`; use a safe XML parser                          |
-| SSH     | World-readable private key                                                                                                                              | Store keys with `0600` owned by the user; never read them from the web app                           |
-| Privesc | Unanchored regex + unquoted `$1` → `tar` option injection | Anchor the regex (`^...$`), quote the argument, and use `tar -czf "$DEST" -- "$1"` |                                                                                                        |
-
-Greed Island is a compact example of how a small web bug (IDOR) and a small parsing bug (XXE) can combine with a local wrapper script to go from anonymous visitor to root.
+<img src="./public/writeups/greed-island/images/gon-aura.gif" alt="Gon aura farming" style="width:100%;height:auto;display:block;">

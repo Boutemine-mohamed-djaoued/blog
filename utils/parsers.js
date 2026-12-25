@@ -117,10 +117,10 @@ async function fetchChallengeData(folderPath) {
   try {
     const normalizedPath = folderPath.replace(/\/?$/, "/");
 
-    const confResponse = await fetch(`${normalizedPath}conf.json`);
+    const confResponse = await fetch(`${normalizedPath}conf.json`, { cache: "no-cache" });
     if (!confResponse.ok) throw new Error("conf.json not found");
     const config = await confResponse.json();
-    const readmeResponse = await fetch(`${normalizedPath}readme.md`);
+    const readmeResponse = await fetch(`${normalizedPath}readme.md`, { cache: "no-cache" });
     if (!readmeResponse.ok) throw new Error("readme.md not found");
     const markdown = await readmeResponse.text();
     const readmeHTML = marked.parse(markdown);

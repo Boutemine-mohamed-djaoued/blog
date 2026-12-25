@@ -1,0 +1,9 @@
+{
+  "slug": "connected-fools",
+  "ctf": "BSides Algiers",
+  "challenge": "Connected Fools",
+  "description": "A Windows domain controller that trusts a little too much. A packet capture left on an open share is the only thread you need to pull — and it quietly unravels all the way to Domain Admin.",
+  "tags": ["active-directory", "windows"],
+  "year": "2026",
+  "difficulty": "medium"
+}
